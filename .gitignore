@@ -1,0 +1,4 @@
+.env
+.cle
+__pycache__/
+/analyses.db

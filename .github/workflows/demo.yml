@@ -1,0 +1,28 @@
+name: Demo
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: demo
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  releve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Relevé
+        run: python run_once.py
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+      - name: Sauvegarde
+        run: |
+          git config user.name "demo-bot"
+          git config user.email "demo-bot@users.noreply.github.com"
+          git add etat resultats.md
+          git diff --cached --quiet || (git commit -m "MAJ demo" && git pull --rebase && git push)
