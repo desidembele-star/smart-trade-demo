@@ -1,5 +1,5 @@
 # Démo SMART TRADE AI (prix réels, argent fictif)
-Dernier relevé : 2026-12-25 21:00 UTC
+Dernier relevé : 2026-12-25 21:42 UTC
 
 **Moteur NON validé : simulation uniquement, aucun conseil financier.**
 
@@ -9,7 +9,7 @@ Dernier relevé : 2026-12-25 21:00 UTC
 - Perte du jour : 54.95 / 200.00
 
 ## Dernier relevé
-- EUR/USD 15m : position_deja_ouverte
+- EUR/USD 15m : DATA UNAVAILABLE (Données trop anciennes (marché fermé ou flux en panne))
 
 ## Positions ouvertes
 - EUR/USD 15m BUY entrée 1.07055 SL 1.06937 TP 1.07262
