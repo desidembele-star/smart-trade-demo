@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SMART TRADE AI – Démo</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1621"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0e1621;--sf:#162231;--tx:#e6edf3;--mu:#8a9bb0;--up:#3ecf8e;--dn:#ff6b6b;--ac:#f0b429;--bd:#243448;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#f3f5f8;--sf:#fff;--tx:#14202e;--mu:#5b6b7e;--up:#0f9d63;--dn:#d6403f;--ac:#a86f00;--bd:#d8dfe8;color-scheme:light}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 24px}
+header{padding:12px 14px 4px;display:flex;justify-content:space-between;align-items:baseline}h1{font-size:18px;margin:0}h1 b{color:var(--ac)}h2{font-size:15px;margin:0 0 8px}
+.ban{margin:6px 14px;padding:8px 10px;border:1px solid var(--dn);border-radius:6px;color:var(--dn);font-size:12.5px}
+main{padding:0 14px}.card{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:12px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13.5px}.grid span{color:var(--mu)}.grid b{float:right}
+.BUY,.up{color:var(--up)}.SELL,.dn{color:var(--dn)}.mu{color:var(--mu);font-size:13px}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.item{padding:8px 0;border-top:1px solid var(--bd);font-size:13.5px}.item:first-child{border-top:0}
+button{background:var(--ac);color:#111;border:0;border-radius:6px;padding:10px 14px;font-weight:700;font-size:14px}
+</style></head><body>
+<header><h1>SMART <b>TRADE</b> AI · Démo</h1><span class="mu" id="age"></span></header>
+<div class="ban">Simulation sur prix réels, argent fictif. Moteur NON validé : aucune preuve d’avantage à ce jour. Aucun conseil financier, aucun gain garanti.</div>
+<main id="v"><div class="card mu">Chargement…</div></main>
+<script>
+const SRC='https://raw.githubusercontent.com/desidembele-star/smart-trade-demo/main/etat/etat.json';
+const $=s=>document.querySelector(s),f2=x=>(+x).toFixed(2),D={'EUR/USD':5,'GBP/USD':5,'USD/JPY':3,'XAU/USD':2};
+const px=(s,x)=>(+x).toFixed(D[s]||5);
+function age(iso){const m=Math.round((Date.now()-new Date(iso))/60000);return m<2?'à l’instant':m<90?`il y a ${m} min`:m<2880?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`}
+function show(j,hors){const s=j.snapshot,t=j.stats,a=(Date.now()-new Date(j.releve))/3600000,pc=x=>x==null?'—':Math.round(x*100)+' %';
+ $('#age').textContent='MAJ '+age(j.releve)+(hors?' (hors ligne)':'');
+ const rais={stop_loss:'Stop Loss',take_profit:'Take Profit',donnees_manquantes:'données manquantes'};
+ $('#v').innerHTML=`<div class="card"><h2>Bilan : ${t.verdict}</h2><div class="bar"><i style="width:${Math.min(100,t.n)}%"></i></div>
+ <div class="grid"><div><span>Opérations</span><b>${t.n} / 100</b></div><div><span>Réussite</span><b>${pc(s.taux_reussite)}</b></div>
+ <div><span>Résultat (R)</span><b class="${t.total_R>=0?'up':'dn'}">${f2(t.total_R)}</b></div><div><span>Moyenne / opération</span><b>${t.moyenne_R==null?'—':f2(t.moyenne_R)+' R'}</b></div></div>
+ <p class="mu">${t.marge_R==null?'Pas assez d’opérations pour une marge d’erreur.':`Marge d’erreur actuelle : ± ${f2(t.marge_R)} R par opération. « Prometteur » seulement à 100 opérations et si la moyenne dépasse la marge.`}</p></div>
+ <div class="card"><h2>Portefeuille fictif</h2><div class="grid"><div><span>Capital</span><b>${f2(s.config.capital)}</b></div><div><span>Équité</span><b>${f2(s.equity)}</b></div>
+ <div><span>Résultat</span><b class="${s.resultat>=0?'up':'dn'}">${f2(s.resultat)}</b></div><div><span>Perte du jour</span><b>${f2(s.perte_du_jour)} / ${f2(s.limite_jour)}</b></div></div>
+ ${s.bloque?'<p class="dn">Limite journalière atteinte : plus de nouvelle position aujourd’hui.</p>':''}</div>
+ <div class="card"><h2>Dernier relevé ${age(j.releve)}</h2>${j.statuts.map(x=>`<div class="mu">${x.replace(/^- /,'')}</div>`).join('')}
+ <p class="${a>6?'dn':'mu'}">${a>6?'Relevé ancien : normal le week-end ou un jour férié, à vérifier sinon.':'Les relevés se font environ toutes les 15 à 60 minutes.'}</p></div>
+ <div class="card"><h2>Position ouverte</h2>${s.ouvertes.map(p=>`<div class="item"><b>${p.symbol}</b> ${p.tf} <b class="${p.side}">${p.side}</b> à ${px(p.symbol,p.entry)}<br><span class="mu">SL ${px(p.symbol,p.sl)} · TP ${px(p.symbol,p.tp)} · risque ${f2(p.risk)}</span></div>`).join('')||'<span class="mu">Aucune.</span>'}</div>
+ <div class="card"><h2>Dernières opérations</h2>${s.fermees.map(p=>`<div class="item">${p.opened_at.slice(5,16).replace('T',' ')} → ${p.closed_at.slice(11,16)} · <b>${p.symbol}</b> <span class="${p.side}">${p.side}</span> · ${rais[p.reason]||p.reason}<b class="${p.pnl>=0?'up':'dn'}" style="float:right">${f2(p.pnl)}</b></div>`).join('')||'<span class="mu">Aucune pour l’instant.</span>'}
+ <p class="mu">Heures en UTC. Jours fériés (25 déc., 1er janv.) : marché peu actif, données moins fiables.</p></div>
+ <div class="card"><button onclick="charger()">Actualiser</button></div>`}
+async function charger(){try{const r=await fetch(SRC+'?t='+Date.now());if(!r.ok)throw 0;const j=await r.json();try{localStorage.setItem('demo',JSON.stringify(j))}catch(e){}show(j,false)}
+ catch(e){let j=null;try{j=JSON.parse(localStorage.getItem('demo'))}catch(x){}
+  if(j)show(j,true);else $('#v').innerHTML='<div class="card dn">Impossible de lire les données pour l’instant. Réessayez dans quelques minutes.</div><div class="card"><button onclick="charger()">Réessayer</button></div>'}}
+charger();setInterval(charger,300000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

@@ -1,5 +1,5 @@
 """Un relevé de la démo (pour GitHub Actions) : lit config.json, interroge les prix, met à jour etat/demo.db et resultats.md."""
-import os, json, sqlite3
+import os, json, math, sqlite3
 from datetime import datetime, timezone
 from app import paper
 from app.data import fetch, DataUnavailable
@@ -28,6 +28,15 @@ def main(fetch_fn=fetch, config="config.json"):
             lignes.append(f"- {nom} : DATA UNAVAILABLE ({e})")
     c.commit()
     s = paper.snapshot(c)
+    rows = [p / r for p, r in c.execute("SELECT pnl, risk FROM paper_pos WHERE status='closed' AND risk > 0")]
+    n = len(rows); moy = sum(rows) / n if n else 0.0
+    sd = math.sqrt(sum((x - moy) ** 2 for x in rows) / (n - 1)) if n > 1 else 0.0
+    marge = 1.96 * sd / math.sqrt(n) if n > 1 else None
+    verdict = (f"En cours ({n}/100 opérations)" if n < 100 else ("Prometteur" if marge is not None and moy > marge else "Non démontré"))
+    stats = {"n": n, "total_R": sum(rows), "moyenne_R": moy if n else None, "marge_R": marge, "verdict": verdict}
+    sortie = os.environ.get("DEMO_JSON") or os.path.join(os.path.dirname(DB) or ".", "etat.json")
+    json.dump({"releve": datetime.now(timezone.utc).isoformat(), "statuts": lignes, "snapshot": s, "stats": stats},
+              open(sortie, "w", encoding="utf-8"), ensure_ascii=False)
     taux = "—" if s["taux_reussite"] is None else f'{s["taux_reussite"]*100:.0f} %'
     md = [f"# Démo SMART TRADE AI (prix réels, argent fictif)",
           f"Dernier relevé : {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC",
