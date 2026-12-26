@@ -1,12 +1,12 @@
 # Démo SMART TRADE AI (prix réels, argent fictif)
-Dernier relevé : 2026-12-25 23:54 UTC
+Dernier relevé : 2026-12-26 00:28 UTC
 
 **Moteur NON validé : simulation uniquement, aucun conseil financier.**
 
 - Équité : 9945.05 (capital 10000)
 - Résultat : -54.95 (-1.10 R)
 - Opérations : 1 · réussite : 0 %  (sous 30 opérations : aucune conclusion)
-- Perte du jour : 54.95 / 200.00
+- Perte du jour : 0.00 / 200.00
 
 ## Dernier relevé
 - EUR/USD 15m : DATA UNAVAILABLE (Données trop anciennes (marché fermé ou flux en panne))
