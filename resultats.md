@@ -1,5 +1,5 @@
 # Démo SMART TRADE AI (prix réels, argent fictif)
-Dernier relevé : 2026-12-29 23:25 UTC
+Dernier relevé : 2026-12-29 23:57 UTC
 
 **Moteur NON validé : simulation uniquement, aucun conseil financier.**
 
